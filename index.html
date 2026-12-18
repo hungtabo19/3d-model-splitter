@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI 3D Model Splitter - Phân Cắt & Thao Tác Mẫu 3D In 3D</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+    <style>
+        :root {
+            --bg-dark: #12141c;
+            --card-bg: #1e2230;
+            --accent-color: #0d6efd;
+            --accent-hover: #0b5ed7;
+            --text-main: #e2e8f0;
+            --border-color: #2d3448;
+        }
+
+        body {
+            background-color: var(--bg-dark);
+            color: var(--text-main);
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            overflow: hidden;
+            height: 100vh;
+            margin: 0;
+        }
+
+        #app-container {
+            display: flex;
+            height: 100vh;
+            width: 100vw;
+        }
+
+        #sidebar {
+            width: 360px;
+            background-color: var(--card-bg);
+            border-right: 1px solid var(--border-color);
+            display: flex;
+            flex-direction: column;
+            z-index: 10;
+            box-shadow: 4px 0 15px rgba(0,0,0,0.3);
+        }
+
+        .sidebar-header {
+            padding: 18px 20px;
+            border-bottom: 1px solid var(--border-color);
+            background: linear-gradient(135deg, #1e2230 0%, #252a3c 100%);
+        }
+
+        .sidebar-header h5 {
+            margin: 0;
+            font-weight: 700;
+            color: #60a5fa;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .sidebar-content {
+            padding: 20px;
+            overflow-y: auto;
+            flex: 1;
+        }
+
+        #viewport-container {
+            flex: 1;
+            position: relative;
+            background: radial-gradient(circle at center, #1a1f2c 0%, #0d0f17 100%);
+        }
+
+        #canvas3d {
+            width: 100%;
+            height: 100%;
+            display: block;
+        }
+
+        .control-group {
+            background: rgba(15, 23, 42, 0.4);
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            padding: 15px;
+            margin-bottom: 18px;
+        }
+
+        .control-group-title {
+            font-size: 0.85rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: #94a3b8;
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .form-label {
+            font-size: 0.85rem;
+            color: #cbd5e1;
+        }
+
+        .form-control, .form-select {
+            background-color: #0f172a;
+            border: 1px solid var(--border-color);
+            color: #f8fafc;
+            font-size: 0.9rem;
+        }
+
+        .form-control:focus, .form-select:focus {
+            background-color: #0f172a;
+            border-color: var(--accent-color);
+            color: #fff;
+            box-shadow: 0 0 0 0.25rem rgba(13, 110, 253, 0.25);
+        }
+
+        .btn-custom {
+            background-color: var(--accent-color);
+            color: white;
+            border: none;
+            font-weight: 600;
+            padding: 8px 16px;
+            border-radius: 6px;
+            transition: all 0.2s;
+        }
+
+        .btn-custom:hover {
+            background-color: var(--accent-hover);
+            color: white;
+        }
+
+        .btn-ai {
+            background: linear-gradient(135deg, #8b5cf6 0%, #6366f1 100%);
+            color: white;
+            border: none;
+            font-weight: 600;
+        }
+
+        .btn-ai:hover {
+            background: linear-gradient(135deg, #7c3aed 0%, #4f46e5 100%);
+            color: white;
+        }
+
+        .stats-overlay {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            background: rgba(15, 23, 42, 0.8);
+            backdrop-filter: blur(8px);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 12px 18px;
+            font-size: 0.85rem;
+            pointer-events: none;
+        }
+
+        .stats-item {
+            margin-bottom: 4px;
+        }
+        .stats-item:last-child { margin-bottom: 0; }
+
+        .toolbar-overlay {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            display: flex;
+            gap: 10px;
+            background: rgba(15, 23, 42, 0.8);
+            backdrop-filter: blur(8px);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 8px;
+        }
+
+        .tool-btn {
+            background: transparent;
+            border: 1px solid transparent;
+            color: #94a3b8;
+            padding: 6px 12px;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .tool-btn:hover, .tool-btn.active {
+            background: rgba(255,255,255,0.1);
+            color: #fff;
+            border-color: var(--border-color);
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: var(--card-bg);
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #334155;
+            border-radius: 3px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #475569;
+        }
+
+        .part-list-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background: #1e293b;
+            border: 1px solid var(--border-color);
+            padding: 8px 12px;
+            border-radius: 6px;
+            margin-bottom: 8px;
+            font-size: 0.85rem;
+        }
+    </style>
+
+    <!-- Import maps polyfill -->
+    <script async src="https://unpkg.com/es-module-shims@1.6.3/dist/es-module-shims.js"></script>
+
+    <script type="importmap">
+      {
+        "imports": {
+          "three": "https://unpkg.com/three@0.160.0/build/three.module.js",
+          "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/"
+        }
+      }
+    </script>
+</head>
+<body>
+
+    <div id="app-container">
+        <!-- Sidebar Controls -->
+        <div id="sidebar">
+            <div class="sidebar-header">
+                <h5><i class="bi bi-scissors"></i> AI 3D Model Splitter</h5>
+                <small class="text-muted">Công cụ cắt & chia mẫu 3D chuyên nghiệp</small>
+            </div>
+
+            <div class="sidebar-content">
+                <!-- 1. Import File -->
+                <div class="control-group">
+                    <div class="control-group-title">
+                        <i class="bi bi-folder-plus"></i> 1. Nhập Tệp 3D (Import)
+                    </div>
+                    <div class="mb-2">
+                        <label for="fileInput" class="form-label">Tệp mô hình (.STL, .OBJ)</label>
+                        <input class="form-control" type="file" id="fileInput" accept=".stl,.obj">
+                    </div>
+                    <button class="btn btn-sm btn-outline-secondary w-100 mt-1" id="btnLoadDemo">
+                        <i class="bi bi-box"></i> Tải mẫu 3D thử nghiệm (Demo Cube)
+                    </button>
+                </div>
+
+                <!-- 2. AI Smart Split & Printer Settings -->
+                <div class="control-group">
+                    <div class="control-group-title">
+                        <i class="bi bi-robot"></i> 2. Phân Cắt Tự Động AI (AI Split)
+                    </div>
+                    <div class="mb-2">
+                        <label class="form-label">Khổ Bàn In 3D (Printer Bed Size)</label>
+                        <select class="form-select form-select-sm" id="printerBedSelect">
+                            <option value="220,220,250">Ender-3 / Aquila (220 x 220 x 250 mm)</option>
+                            <option value="256,256,256">Bambu Lab X1 / P1P (256 x 256 x 256 mm)</option>
+                            <option value="300,300,400">CR-10 / Voron 350 (300 x 300 x 400 mm)</option>
+                            <option value="custom">Tùy chỉnh kích thước...</option>
+                        </select>
+                    </div>
+                    <div class="row g-2 mb-2 d-none" id="customBedSize">
+                        <div class="col-4">
+                            <input type="number" class="form-control form-control-sm" id="bedX" placeholder="X (mm)" value="200">
+                        </div>
+                        <div class="col-4">
+                            <input type="number" class="form-control form-control-sm" id="bedY" placeholder="Y (mm)" value="200">
+                        </div>
+                        <div class="col-4">
+                            <input type="number" class="form-control form-control-sm" id="bedZ" placeholder="Z (mm)" value="200">
+                        </div>
+                    </div>
+                    <button class="btn btn-ai w-100 btn-sm" id="btnAISplit">
+                        <i class="bi bi-magic"></i> AI Phân Chia Theo Khổ In
+                    </button>
+                </div>
+
+                <!-- 3. Manual Plane Cutting -->
+                <div class="control-group">
+                    <div class="control-group-title">
+                        <i class="bi bi-sliders"></i> 3. Cắt Thủ Công Theo Mặt Phẳng
+                    </div>
+                    <div class="mb-2">
+                        <label class="form-label d-flex justify-content-between">
+                            <span>Trục cắt (Axis)</span>
+                            <span id="cutAxisVal" class="badge bg-primary">X</span>
+                        </label>
+                        <div class="btn-group w-100" role="group">
+                            <input type="radio" class="btn-check" name="cutAxis" id="axisX" value="X" checked>
+                            <label class="btn btn-outline-secondary btn-sm" for="axisX">Trục X</label>
+
+                            <input type="radio" class="btn-check" name="cutAxis" id="axisY" value="Y">
+                            <label class="btn btn-outline-secondary btn-sm" for="axisY">Trục Y</label>
+
+                            <input type="radio" class="btn-check" name="cutAxis" id="axisZ" value="Z">
+                            <label class="btn btn-outline-secondary btn-sm" for="axisZ">Trục Z</label>
+                        </div>
+                    </div>
+
+                    <div class="mb-2">
+                        <label class="form-label d-flex justify-content-between">
+                            <span>Vị trí cắt (Offset)</span>
+                            <span id="cutOffsetVal">0 mm</span>
+                        </label>
+                        <input type="range" class="form-range" id="cutOffsetSlider" min="-100" max="100" value="0" step="0.5">
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label d-flex justify-content-between">
+                            <span>Góc xoay mặt cắt (Angle)</span>
+                            <span id="cutAngleVal">0°</span>
+                        </label>
+                        <input type="range" class="form-range" id="cutAngleSlider" min="-90" max="90" value="0">
+                    </div>
+
+                    <button class="btn btn-custom w-100 btn-sm" id="btnExecuteCut">
+                        <i class="bi bi-scissors"></i> Thực Hiện Cắt Mô Hình
+                    </button>
+                </div>
+
+                <!-- 4. Color & Assembly Pins (Chốt ghép & Màu sắc) -->
+                <div class="control-group">
+                    <div class="control-group-title">
+                        <i class="bi bi-puzzle"></i> 4. Tạo Khớp Ghép & Đổi Màu
+                    </div>
+                    <div class="mb-2">
+                        <label class="form-label">Thêm Chốt Định Vị (Alignment Pins)</label>
+                        <div class="d-flex gap-2">
+                            <select class="form-select form-select-sm" id="pinShape">
+                                <option value="cylinder">Chốt Trụ (Cylinder)</option>
+                                <option value="cube">Chốt Vuông (Square)</option>
+                            </select>
+                            <button class="btn btn-outline-info btn-sm" id="btnAddPin">
+                                <i class="bi bi-plus-lg"></i> Thêm
+                            </button>
+                        </div>
+                    </div>
+                    <div class="mb-2">
+                        <label class="form-label">Màu sắc vùng chọn</label>
+                        <input type="color" class="form-control form-control-color w-100" id="colorPicker" value="#3b82f6">
+                    </div>
+                </div>
+
+                <!-- 5. Split Parts List & Export -->
+                <div class="control-group">
+                    <div class="control-group-title">
+                        <i class="bi bi-download"></i> 5. Danh Sách Phần & Xuất File
+                    </div>
+                    <div id="partsListContainer" class="mb-3">
+                        <div class="text-muted small text-center py-2">Chưa có phần cắt nào</div>
+                    </div>
+                    <div class="d-grid gap-2">
+                        <button class="btn btn-success btn-sm" id="btnExportAllSTL">
+                            <i class="bi bi-file-earmark-zip"></i> Xuất Tất Cả File (STL)
+                        </button>
+                        <button class="btn btn-outline-light btn-sm" id="btnExport3MF">
+                            <i class="bi bi-box-seam"></i> Xuất Định Dạng 3MF / OBJ
+                        </button>
+                        <button class="btn btn-outline-danger btn-sm" id="btnResetModel">
+                            <i class="bi bi-arrow-counterclockwise"></i> Khôi Phục Ban Đầu
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 3D Viewport -->
+        <div id="viewport-container">
+            <canvas id="canvas3d"></canvas>
+
+            <!-- Stats Overlay -->
+            <div class="stats-overlay">
+                <div class="stats-item"><strong>Kích thước (Dim):</strong> <span id="modelDim">0 x 0 x 0 mm</span></div>
+                <div class="stats-item"><strong>Số Mặt (Triangles):</strong> <span id="modelTriangles">0</span></div>
+                <div class="stats-item"><strong>Số Phần (Parts):</strong> <span id="modelPartsCount">1</span></div>
+            </div>
+
+            <!-- Toolbar Overlay -->
+            <div class="toolbar-overlay">
+                <button class="tool-btn active" id="btnViewReset" title="Đặt lại góc nhìn"><i class="bi bi-eye"></i></button>
+                <button class="tool-btn" id="btnToggleGrid" title="Ẩn/Hiện Bàn in"><i class="bi bi-grid-3x3"></i></button>
+                <button class="tool-btn" id="btnToggleWireframe" title="Xem khung dây"><i class="bi bi-bounding-box"></i></button>
+                <button class="tool-btn" id="btnTogglePlane" title="Ẩn/Hiện mặt phẳng cắt"><i class="bi bi-slash-square"></i></button>
+            </div>
+        </div>
+    </div>
+
+    <script type="module" src="app.js"></script>
+</body>
+</html>
