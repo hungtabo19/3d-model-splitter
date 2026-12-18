@@ -4,9 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>3D Print Studio Pro - Cắt, Tô Màu AMS & Khớp Nối Kín Nước</title>
-    <!-- Bootstrap 5 CSS -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
-    <!-- Bootstrap Icons -->
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css">
     
     <style>
@@ -41,7 +39,6 @@
             width: 100vw;
         }
 
-        /* Top 5-Step Navigation Header */
         #top-header {
             background-color: var(--bg-panel);
             border-bottom: 1px solid var(--border-color);
@@ -64,7 +61,6 @@
             gap: 8px;
         }
 
-        /* 5-Step Stepper Tabs */
         .stepper-nav {
             display: flex;
             gap: 8px;
@@ -121,7 +117,6 @@
             font-weight: bold;
         }
 
-        /* Main Workspace Container */
         #workspace {
             display: flex;
             flex: 1;
@@ -129,7 +124,6 @@
             position: relative;
         }
 
-        /* Left Side Panel (Controls) */
         #sidebar-panel {
             width: 390px;
             min-width: 390px;
@@ -193,7 +187,6 @@
             color: #fff;
         }
 
-        /* 3D Viewport */
         #viewport-container {
             flex: 1;
             position: relative;
@@ -207,7 +200,6 @@
             display: block;
         }
 
-        /* Floating Overlays */
         .hud-stats {
             position: absolute;
             top: 16px;
@@ -253,7 +245,6 @@
             border-color: #4b5563;
         }
 
-        /* Right Mini Parts Manager */
         #parts-flyout {
             position: absolute;
             bottom: 16px;
@@ -298,15 +289,12 @@
             font-size: 0.78rem;
             border: 1px solid #374151;
         }
-        .part-chip:hover {
-            border-color: var(--primary);
-        }
+        .part-chip:hover { border-color: var(--primary); }
         .part-chip.selected {
             border-color: #60a5fa;
             background: rgba(59, 130, 246, 0.15);
         }
 
-        /* AMS Filament Slots */
         .filament-slot {
             display: flex;
             align-items: center;
@@ -331,7 +319,6 @@
             box-shadow: 0 0 5px rgba(0,0,0,0.5);
         }
 
-        /* Tool Grid 6 Cut Tools */
         .tools-grid {
             display: grid;
             grid-template-columns: repeat(2, 1fr);
@@ -353,21 +340,36 @@
             transition: all 0.2s;
             text-align: center;
         }
-        .tool-card-btn:hover {
-            background: #334155;
-            color: #fff;
-        }
+        .tool-card-btn:hover { background: #334155; color: #fff; }
         .tool-card-btn.active {
             background: rgba(59, 130, 246, 0.2);
             border-color: var(--primary);
             color: #60a5fa;
             font-weight: 600;
         }
-        .tool-card-btn i {
-            font-size: 1.15rem;
-        }
+        .tool-card-btn i { font-size: 1.15rem; }
 
-        /* Bottom Status Notification */
+        .gizmo-btn-group {
+            display: flex;
+            gap: 4px;
+            background: #1e293b;
+            border: 1px solid #334155;
+            border-radius: 8px;
+            padding: 4px;
+        }
+        .gizmo-btn {
+            background: transparent;
+            border: none;
+            color: #9ca3af;
+            padding: 6px 10px;
+            border-radius: 6px;
+            font-size: 0.85rem;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .gizmo-btn:hover { background: #334155; color: #fff; }
+        .gizmo-btn.active { background: var(--primary); color: #fff; }
+
         #notification-toast {
             position: absolute;
             bottom: 20px;
@@ -386,14 +388,42 @@
             gap: 8px;
         }
 
-        /* Custom Scrollbar */
+        .cut-mode-btn {
+            background: #1e293b;
+            border: 1px solid #334155;
+            color: #e2e8f0;
+            padding: 8px 10px;
+            border-radius: 8px;
+            font-size: 0.75rem;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 4px;
+            cursor: pointer;
+            transition: all 0.2s;
+            text-align: center;
+        }
+        .cut-mode-btn:hover { background: #334155; color: #fff; }
+        .cut-mode-btn.active {
+            background: rgba(239, 68, 68, 0.2);
+            border-color: #ef4444;
+            color: #f87171;
+            font-weight: 600;
+        }
+        .cut-mode-btn i { font-size: 1.1rem; }
+
         ::-webkit-scrollbar { width: 5px; height: 5px; }
         ::-webkit-scrollbar-track { background: var(--bg-panel); }
         ::-webkit-scrollbar-thumb { background: #374151; border-radius: 3px; }
         ::-webkit-scrollbar-thumb:hover { background: #4b5563; }
+
+        .keyboard-hint {
+            font-size: 0.7rem;
+            color: #6b7280;
+            font-family: monospace;
+        }
     </style>
 
-    <!-- Import maps polyfill for Three.js -->
     <script async src="https://unpkg.com/es-module-shims@1.6.3/dist/es-module-shims.js"></script>
     <script type="importmap">
       {
@@ -407,7 +437,6 @@
 <body>
 
 <div id="app-layout">
-    <!-- Top 5-Step Stepper Header -->
     <header id="top-header">
         <div class="brand-logo">
             <i class="bi bi-cube-transparent"></i> 3D Studio Pro
@@ -420,7 +449,7 @@
             </button>
             <button class="step-btn" data-step="2">
                 <span class="step-num">2</span>
-                <span>Phân Chia 6 Kiểu</span>
+                <span>Phân Chia & Cắt</span>
             </button>
             <button class="step-btn" data-step="3">
                 <span class="step-num">3</span>
@@ -437,18 +466,16 @@
         </nav>
 
         <div>
-            <button class="btn btn-sm btn-outline-info" id="btnHelpGuide" title="Hướng dẫn quy trình 5 bước">
+            <button class="btn btn-sm btn-outline-info" id="btnHelpGuide" title="Hướng dẫn">
                 <i class="bi bi-question-circle"></i> Hướng Dẫn
             </button>
         </div>
     </header>
 
-    <!-- Main Workspace -->
     <div id="workspace">
-        <!-- Sidebar Panel for Steps -->
         <aside id="sidebar-panel">
 
-            <!-- ================= STEP 1: PREPARATION & REPAIR ================= -->
+            <!-- STEP 1 -->
             <div class="step-pane active" id="pane-step-1">
                 <div class="card-custom">
                     <div class="card-title-custom"><i class="bi bi-upload"></i> 1. Nhập Tệp Mô Hình</div>
@@ -468,13 +495,13 @@
 
                 <div class="card-custom">
                     <div class="card-title-custom"><i class="bi bi-tools"></i> 2. Vá Lỗ & Kiểm Tra Kín Nước</div>
-                    <p class="small text-muted mb-2">Tự động sửa lỗi mesh, lấp kín các cạnh hở, tính toán lại vector pháp tuyến chuẩn in 3D.</p>
+                    <p class="small text-muted mb-2">Tự động sửa lỗi mesh, lấp kín cạnh hở, tính toán lại pháp tuyến.</p>
                     <div class="d-grid gap-2">
                         <button class="btn btn-sm btn-success" id="btnAutoRepair">
                             <i class="bi bi-shield-check"></i> Tự Động Vá Lỗ & Làm Kín (Watertight)
                         </button>
                         <button class="btn btn-sm btn-outline-warning" id="btnRecalculateNormals">
-                            <i class="bi bi-arrow-repeat"></i> Đảo / Chuẩn Hóa Pháp Tuyến (Normals)
+                            <i class="bi bi-arrow-repeat"></i> Đảo / Chuẩn Hóa Pháp Tuyến
                         </button>
                     </div>
                 </div>
@@ -509,11 +536,11 @@
                 </div>
 
                 <button class="btn btn-primary w-100 mt-2" onclick="goToStep(2)">
-                    Tiếp Tục Bước 2: Phân Chia Bộ Phận <i class="bi bi-arrow-right"></i>
+                    Tiếp Tục Bước 2: Phân Chia & Cắt <i class="bi bi-arrow-right"></i>
                 </button>
             </div>
 
-            <!-- ================= STEP 2: PARTITIONING & CUT TOOLS ================= -->
+            <!-- STEP 2 -->
             <div class="step-pane" id="pane-step-2">
                 <div class="card-custom">
                     <div class="card-title-custom"><i class="bi bi-cpu"></i> 1. AI Phân Chia Tự Động Theo Khổ In</div>
@@ -524,7 +551,7 @@
                             <option value="220,220,250">Creality Ender-3 V3 / V2 (220x220x250mm)</option>
                             <option value="180,180,180">Bambu Lab A1 Mini (180x180x180mm)</option>
                             <option value="300,300,300">Voron 2.4 / Elegoo Neptune 4 Plus (300mm³)</option>
-                            <option value="custom">Tùy chỉnh kích thước...</option>
+                            <option value="custom">Tùy chỉnh...</option>
                         </select>
                     </div>
                     <button class="btn btn-sm btn-outline-info w-100" id="btnAISmartPartition">
@@ -533,35 +560,40 @@
                 </div>
 
                 <div class="card-custom">
-                    <div class="card-title-custom"><i class="bi bi-scissors"></i> 2. 6 Công Cụ Cắt Chuyên Sâu</div>
-                    <div class="tools-grid mb-3">
-                        <div class="tool-card-btn active" data-tool="plane">
+                    <div class="card-title-custom"><i class="bi bi-scissors"></i> 2. Chế Độ Cắt (6 Kiểu)</div>
+                    <div class="d-flex flex-wrap gap-2 mb-3">
+                        <div class="cut-mode-btn active" data-cutmode="plane">
                             <i class="bi bi-slash-square"></i>
-                            <span>1. Cắt Phẳng (Plane)</span>
+                            <span>Phẳng</span>
                         </div>
-                        <div class="tool-card-btn" data-tool="miter">
+                        <div class="cut-mode-btn" data-cutmode="miter">
                             <i class="bi bi-triangle"></i>
-                            <span>2. Cắt Vát Góc (Miter)</span>
+                            <span>Vát Góc</span>
                         </div>
-                        <div class="tool-card-btn" data-tool="curve">
-                            <i class="bi bi-water"></i>
-                            <span>3. Cắt Khảm Cong (Spline)</span>
+                        <div class="cut-mode-btn" data-cutmode="freehand">
+                            <i class="bi bi-pencil"></i>
+                            <span>Vẽ Tay</span>
                         </div>
-                        <div class="tool-card-btn" data-tool="box">
+                        <div class="cut-mode-btn" data-cutmode="box">
                             <i class="bi bi-box"></i>
-                            <span>4. Cắt Khối Hộp (Volume)</span>
+                            <span>Khối Hộp</span>
                         </div>
-                        <div class="tool-card-btn" data-tool="loose">
-                            <i class="bi bi-puzzle"></i>
-                            <span>5. Tách Vỏ Rời (Loose)</span>
-                        </div>
-                        <div class="tool-card-btn" data-tool="radial">
+                        <div class="cut-mode-btn" data-cutmode="radial">
                             <i class="bi bi-circle"></i>
-                            <span>6. Cắt Xoay (Radial)</span>
+                            <span>Xoay</span>
+                        </div>
+                        <div class="cut-mode-btn" data-cutmode="loose">
+                            <i class="bi bi-puzzle"></i>
+                            <span>Tách Vỏ</span>
                         </div>
                     </div>
 
-                    <!-- Cut Dynamic Parameter Controls -->
+                    <!-- Freehand Draw Button -->
+                    <button class="btn btn-sm btn-outline-danger w-100 mb-3" id="btnFreehandDraw">
+                        <i class="bi bi-pencil"></i> Bắt Đầu Vẽ Đường Cắt Tự Do
+                    </button>
+
+                    <!-- Cut Parameters (for plane/miter/radial) -->
                     <div id="cutParametersContainer">
                         <div class="mb-2">
                             <div class="d-flex justify-content-between form-label">
@@ -603,14 +635,30 @@
                 </div>
 
                 <div class="card-custom">
-                    <div class="card-title-custom"><i class="bi bi-gem"></i> 3. Làm Mượt Mép Cắt (Edge Smooth)</div>
+                    <div class="card-title-custom"><i class="bi bi-gem"></i> 3. Làm Mượt Mép Cắt & Gizmo Điều Khiển</div>
+                    
                     <div class="mb-2">
-                        <label class="form-label">Bo vát / Làm mượt mép cắt (Bevel Tolerance)</label>
+                        <label class="form-label">Bo vát / Làm mượt mép (Bevel Tolerance)</label>
                         <input type="range" class="form-range" id="smoothRadius" min="0" max="5" step="0.2" value="0.6">
                     </div>
-                    <button class="btn btn-sm btn-outline-light w-100" id="btnApplySmoothEdges">
+                    <button class="btn btn-sm btn-outline-light w-100 mb-3" id="btnApplySmoothEdges">
                         <i class="bi bi-stars"></i> Làm Mượt Mép Cắt & Khử Răng Cưa
                     </button>
+
+                    <!-- Transform Gizmo Controls -->
+                    <div class="mb-3">
+                        <label class="form-label">Gizmo Điều Khiển (AutoCAD-like) <span class="keyboard-hint">Phím tắt: W / E / R</span></label>
+                        <div class="gizmo-btn-group">
+                            <button class="gizmo-btn active" id="gizmoTranslate" title="Di chuyển (W)"><i class="bi bi-arrows-move"></i> Move</button>
+                            <button class="gizmo-btn" id="gizmoRotate" title="Xoay (E)"><i class="bi bi-arrow-clockwise"></i> Rotate</button>
+                            <button class="gizmo-btn" id="gizmoScale" title="Scale (R)"><i class="bi bi-arrows-angle-expand"></i> Scale</button>
+                        </div>
+                    </div>
+
+                    <div class="form-check form-switch mb-2">
+                        <input class="form-check-input" type="checkbox" id="btnToggleSnap" checked>
+                        <label class="form-check-label small" for="btnToggleSnap">Bật Snap Grid 1mm (Căn chỉnh chính xác)</label>
+                    </div>
                 </div>
 
                 <div class="d-flex gap-2 mt-2">
@@ -623,7 +671,7 @@
                 </div>
             </div>
 
-            <!-- ================= STEP 3: COLORING & AMS SYSTEM ================= -->
+            <!-- STEP 3 -->
             <div class="step-pane" id="pane-step-3">
                 <div class="card-custom">
                     <div class="card-title-custom"><i class="bi bi-palette"></i> 1. Hệ Thống Cuộn Nhựa AMS / MMU</div>
@@ -635,58 +683,25 @@
                             <button class="btn btn-outline-secondary" id="btnAms16">16 Cuộn</button>
                         </div>
                     </div>
-                    
-                    <!-- Filament Spool Slots Container -->
-                    <div id="filamentSlotsContainer" class="mt-2" style="max-height: 180px; overflow-y:auto;">
-                        <!-- Dynamic Slots generated by JS -->
-                    </div>
+                    <div id="filamentSlotsContainer" class="mt-2" style="max-height: 180px; overflow-y:auto;"></div>
                 </div>
 
                 <div class="card-custom">
-                    <div class="card-title-custom"><i class="bi bi-brush"></i> 2. Chế Độ Tô Màu Thông Minh</div>
-                    <div class="tools-grid mb-3">
-                        <div class="tool-card-btn active" data-paintmode="flood">
-                            <i class="bi bi-paint-bucket"></i>
-                            <span>Đổ Màu Vùng</span>
-                        </div>
-                        <div class="tool-card-btn" data-paintmode="brush">
-                            <i class="bi bi-brush"></i>
-                            <span>Cọ Vẽ 3D</span>
-                        </div>
-                        <div class="tool-card-btn" data-paintmode="lasso">
-                            <i class="bi bi-bounding-box-circles"></i>
-                            <span>Khoanh Vùng</span>
-                        </div>
-                        <div class="tool-card-btn" data-paintmode="cluster">
-                            <i class="bi bi-diagram-3"></i>
-                            <span>Gộp Nhóm Màu</span>
-                        </div>
+                    <div class="card-title-custom"><i class="bi bi-brush"></i> 2. Gán Màu & Tách Riêng Theo Màu</div>
+                    <div class="mb-2">
+                        <label class="form-label">Chọn Part (từ danh sách bên phải hoặc click 3D) → Chọn Slot Màu → Áp Dụng</label>
                     </div>
-
-                    <div id="brushSizeControl" class="mb-3 d-none">
-                        <div class="d-flex justify-content-between form-label">
-                            <span>Bán kính đầu cọ (Radius)</span>
-                            <span id="brushRadiusVal">10 mm</span>
-                        </div>
-                        <input type="range" class="form-range" id="sliderBrushSize" min="2" max="50" value="10">
-                    </div>
-
                     <div class="d-grid gap-2">
-                        <button class="btn btn-sm btn-outline-info" id="btnApplyColorToPart">
-                            <i class="bi bi-check-lg"></i> Áp Dụng Màu Vào Bộ Phận Đang Chọn
+                        <button class="btn btn-sm btn-primary" id="btnApplyColorToPart">
+                            <i class="bi bi-paint-bucket"></i> Áp Dụng Màu Slot Đang Chọn Vào Part
                         </button>
-                        <button class="btn btn-sm btn-outline-secondary" id="btnColorAutoQuantize">
-                            <i class="bi bi-funnel"></i> Tự Động Rút Gọn Về 4/8 Màu Chuẩn
+                        <button class="btn btn-sm btn-success" id="btnSplitMeshByColor">
+                            <i class="bi bi-boxes"></i> Tách Riêng Từng Khối Mesh Theo Màu (AI)
+                        </button>
+                        <button class="btn btn-sm btn-outline-info" id="btnColorAutoQuantize">
+                            <i class="bi bi-funnel"></i> Tự Động Rút Gọn Về N Màu Chuẩn
                         </button>
                     </div>
-                </div>
-
-                <div class="card-custom">
-                    <div class="card-title-custom"><i class="bi bi-pie-chart"></i> 3. Tách Mô Hình Thành Từng Màu Riêng</div>
-                    <p class="small text-muted mb-2">Tách chính xác 1 file gốc thành từng bộ phận (Part Mesh) độc lập theo từng màu cuộn nhựa để in riêng hoặc in AMS.</p>
-                    <button class="btn btn-sm btn-success w-100" id="btnSplitMeshByColor">
-                        <i class="bi bi-boxes"></i> Tách Riêng Từng Khối Mesh Theo Màu
-                    </button>
                 </div>
 
                 <div class="d-flex gap-2 mt-2">
@@ -699,7 +714,7 @@
                 </div>
             </div>
 
-            <!-- ================= STEP 4: WATERTIGHT JOINTS & PINS ================= -->
+            <!-- STEP 4 -->
             <div class="step-pane" id="pane-step-4">
                 <div class="card-custom">
                     <div class="card-title-custom"><i class="bi bi-puzzle"></i> 1. Chọn Kiểu Khớp Lắp Ghép</div>
@@ -724,18 +739,18 @@
 
                     <div class="row g-2 mb-2">
                         <div class="col-6">
-                            <label class="form-label">Đường kính / Rộng</label>
-                            <input type="number" class="form-control form-control-sm" id="jointWidth" value="6" step="0.5">
+                            <label class="form-label">Đường kính / Rộng (mm)</label>
+                            <input type="number" class="form-control form-control-sm" id="jointWidth" value="6" step="0.5" min="2" max="30">
                         </div>
                         <div class="col-6">
-                            <label class="form-label">Chiều sâu / Dài</label>
-                            <input type="number" class="form-control form-control-sm" id="jointLength" value="12" step="1">
+                            <label class="form-label">Chiều sâu / Dài (mm)</label>
+                            <input type="number" class="form-control form-control-sm" id="jointLength" value="12" step="1" min="5" max="50">
                         </div>
                     </div>
                 </div>
 
                 <div class="card-custom">
-                    <div class="card-title-custom"><i class="bi bi-droplet-half"></i> 2. Dung Sai Lắp Kín Nước (Water-tight Fit)</div>
+                    <div class="card-title-custom"><i class="bi bi-droplet-half"></i> 2. Dung Sai Lắp Kín Nước</div>
                     <div class="mb-2">
                         <div class="d-flex justify-content-between form-label">
                             <span>Dung sai khe hở (Clearance)</span>
@@ -744,25 +759,25 @@
                         <input type="range" class="form-range" id="sliderTolerance" min="0.05" max="0.4" step="0.05" value="0.15">
                         <div class="d-flex justify-content-between text-muted" style="font-size: 0.7rem;">
                             <span>0.05mm (Ép chặt)</span>
-                            <span>0.15mm (Kín nước)</span>
+                            <span>0.15mm (Kín nước ⭐)</span>
                             <span>0.35mm (Lỏng)</span>
                         </div>
                     </div>
 
                     <div class="d-grid gap-2 mt-3">
                         <button class="btn btn-sm btn-warning text-dark font-weight-bold" id="btnAutoGenerateJoints">
-                            <i class="bi bi-magic"></i> Tự Động Bố Trí Chốt Tại Mặt Cắt
+                            <i class="bi bi-magic"></i> Tự Động Tạo Khớp Tại Mọi Mặt Cắt
                         </button>
                         <button class="btn btn-sm btn-outline-light" id="btnManualAddJoint">
-                            <i class="bi bi-cursor"></i> Bấm Chọn Vị Trí Trên Mẫu Để Cắm Chốt
+                            <i class="bi bi-cursor"></i> Thủ Công: Click Trên Mẫu Để Đặt Khớp
                         </button>
                     </div>
                 </div>
 
                 <div class="card-custom">
-                    <div class="card-title-custom"><i class="bi bi-sliders2"></i> 3. Danh Sách Chốt Ghép Hiện Tại</div>
+                    <div class="card-title-custom"><i class="bi bi-sliders2"></i> 3. Danh Sách Khớp Nối</div>
                     <div id="jointsListContainer" style="max-height: 120px; overflow-y:auto;">
-                        <div class="text-muted small text-center py-2">Chưa có chốt ghép nào được tạo</div>
+                        <div class="text-muted small text-center py-2">Chưa có khớp nối nào</div>
                     </div>
                 </div>
 
@@ -776,30 +791,30 @@
                 </div>
             </div>
 
-            <!-- ================= STEP 5: MULTI-FORMAT EXPORT ================= -->
+            <!-- STEP 5 -->
             <div class="step-pane" id="pane-step-5">
                 <div class="card-custom">
-                    <div class="card-title-custom"><i class="bi bi-file-earmark-arrow-down"></i> 1. Xuất Cho Mọi Phần Mềm Slicer</div>
-                    <p class="small text-muted mb-2">Tương thích hoàn toàn với Bambu Studio, OrcaSlicer, PrusaSlicer, Cura, Creality Print.</p>
+                    <div class="card-title-custom"><i class="bi bi-file-earmark-arrow-down"></i> 1. Xuất File Cho Tất Cả Slicer</div>
+                    <p class="small text-muted mb-2">Tương thích: Bambu Studio, OrcaSlicer, PrusaSlicer, Cura, Creality Print.</p>
 
                     <div class="d-grid gap-2">
                         <button class="btn btn-success" id="btnExport3MFMulti">
-                            <i class="bi bi-box-seam"></i> Xuất File Gộp 3MF (Màu AMS + Parts)
+                            <i class="bi bi-box-seam"></i> Xuất 3MF Đa Màu & Đa Khối (Gộp)
                         </button>
                         <button class="btn btn-primary" id="btnExportSTLIndividual">
                             <i class="bi bi-filetype-stl"></i> Xuất Từng Part Riêng (.STL Binary)
                         </button>
                         <button class="btn btn-outline-light" id="btnExportOBJMesh">
-                            <i class="bi bi-file-earmark-code"></i> Xuất Tệp .OBJ + Vật Liệu Màu
+                            <i class="bi bi-file-earmark-code"></i> Xuất .OBJ + Vật Liệu Màu
                         </button>
                         <button class="btn btn-outline-info" id="btnExportAssemblyGuide">
-                            <i class="bi bi-file-earmark-richtext"></i> Xuất Sơ Đồ Lắp Ráp & Kích Thước
+                            <i class="bi bi-file-earmark-richtext"></i> Xuất Sơ Đồ Lắp Ráp & Thông Số In
                         </button>
                     </div>
                 </div>
 
                 <div class="card-custom">
-                    <div class="card-title-custom"><i class="bi bi-clipboard-check"></i> 2. Báo Cáo Kỹ Thuật Trước Khi In</div>
+                    <div class="card-title-custom"><i class="bi bi-clipboard-check"></i> 2. Báo Cáo Kỹ Thuật</div>
                     <div class="small" id="exportReportSummary">
                         <div class="d-flex justify-content-between mb-1">
                             <span class="text-muted">Tổng số bộ phận:</span>
@@ -832,11 +847,10 @@
 
         </aside>
 
-        <!-- 3D Viewport Center -->
+        <!-- VIEWPORT -->
         <main id="viewport-container">
             <canvas id="canvas3d"></canvas>
 
-            <!-- Stats Overlay (HUD) -->
             <div class="hud-stats">
                 <div><strong>Kích Thước:</strong> <span id="hudDim" class="text-info">0 x 0 x 0 mm</span></div>
                 <div><strong>Số Tam Giác:</strong> <span id="hudFaces" class="text-warning">0</span></div>
@@ -844,27 +858,22 @@
                 <div><strong>Đáy Bàn In (Z):</strong> <span id="hudZMin" class="text-light">0.0 mm</span></div>
             </div>
 
-            <!-- Top Right Floating Tools -->
             <div class="floating-tools">
                 <button class="hud-btn active" id="btnResetCamera" title="Đặt lại góc nhìn"><i class="bi bi-camera-video"></i></button>
                 <button class="hud-btn active" id="btnToggleBed" title="Ẩn/Hiện bàn in"><i class="bi bi-grid-3x3"></i></button>
                 <button class="hud-btn" id="btnToggleWire" title="Xem khung dây"><i class="bi bi-bounding-box"></i></button>
-                <button class="hud-btn active" id="btnTogglePlaneVis" title="Mặt phẳng cắt"><i class="bi bi-slash-square"></i></button>
-                <button class="hud-btn" id="btnExplodeView" title="Xem phân rã các khối (Exploded View)"><i class="bi bi-arrows-fullscreen"></i></button>
+                <button class="hud-btn" id="btnTogglePlaneVis" title="Mặt phẳng cắt"><i class="bi bi-slash-square"></i></button>
+                <button class="hud-btn" id="btnExplodeView" title="Xem phân rã (Exploded View)"><i class="bi bi-arrows-fullscreen"></i></button>
             </div>
 
-            <!-- Bottom Right Mini Parts Flyout -->
             <div id="parts-flyout">
                 <div class="parts-flyout-header">
                     <span><i class="bi bi-stack"></i> Danh Sách Part (<span id="flyoutPartCount">1</span>)</span>
                     <button class="btn btn-sm btn-link text-muted p-0 text-decoration-none" id="btnHideFlyout"><i class="bi bi-chevron-down"></i></button>
                 </div>
-                <div class="parts-list-scroll" id="flyoutPartsList">
-                    <!-- Dynamic parts chips -->
-                </div>
+                <div class="parts-list-scroll" id="flyoutPartsList"></div>
             </div>
 
-            <!-- Notification Toast -->
             <div id="notification-toast">
                 <i class="bi bi-check-circle-fill"></i>
                 <span id="toastMsg">Thao tác thành công!</span>
@@ -873,30 +882,40 @@
     </div>
 </div>
 
-<!-- Modal Quick Guide -->
+<!-- Modal Guide -->
 <div class="modal fade" id="guideModal" tabindex="-1">
   <div class="modal-dialog modal-lg modal-dialog-centered">
     <div class="modal-content bg-dark text-light border-secondary">
       <div class="modal-header border-secondary">
-        <h5 class="modal-title text-info"><i class="bi bi-lightbulb"></i> Quy Trình 5 Bước In 3D Đa Màu & Khớp Kín Nước</h5>
+        <h5 class="modal-title text-info"><i class="bi bi-lightbulb"></i> Quy Trình 5 Bước - 3D Studio Pro</h5>
         <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
       </div>
       <div class="modal-body small">
         <ol class="list-group list-group-numbered bg-dark text-light">
           <li class="list-group-item bg-dark text-light border-secondary">
-            <strong>Bước 1 - Chuẩn Bị:</strong> Tải file lên. Bấm <em>"Tự động vá lỗ kín nước"</em>, sau đó bấm <em>"Phóng Max Dim ≥ 80mm"</em> và <em>"Dựng đứng Z=0"</em> để mô hình sẵn sàng trên bàn in.
+            <strong>Bước 1 - Chuẩn Bị:</strong> Tải file STL/OBJ. Bấm <em>"Vá lỗ kín nước"</em>, <em>"Phóng ≥ 80mm"</em>, <em>"Dựng đứng Z=0"</em>. Sử dụng <strong>Gizmo (W/E/R)</strong> để di chuyển/xoay/scale chính xác như AutoCAD. Bật <strong>Snap Grid 1mm</strong> để căn chỉnh pixel-perfect.
           </li>
           <li class="list-group-item bg-dark text-light border-secondary">
-            <strong>Bước 2 - Phân Chia:</strong> Chọn khổ máy in (Bambu, Ender-3, Voron) để AI tự chia, hoặc dùng 6 công cụ (Cắt phẳng, vát góc, uốn lượn, khối hộp, tách vỏ, cắt xoay) + Làm mượt mép.
+            <strong>Bước 2 - Phân Chia & Cắt:</strong>
+            <ul class="mb-0 mt-2">
+              <li><strong>AI Auto:</strong> Chọn máy in → AI tự chia khối vừa khổ in + tạo khớp tự động.</li>
+              <li><strong>6 Chế độ cắt:</strong> Phẳng, Vát góc, <strong>Vẽ tay tự do (Freehand)</strong>, Khối hộp, Xoay, Tách vỏ.</li>
+              <li><strong>Vẽ tay:</strong> Bấm "Bắt đầu vẽ" → Click chuột trái đặt điểm → Chuột phải hoàn tất → Tự tạo mặt cắt.</li>
+              <li>Tham số: Trục X/Y/Z, Offset, Angle, Bevel làm mượt.</li>
+            </ul>
           </li>
           <li class="list-group-item bg-dark text-light border-secondary">
-            <strong>Bước 3 - Tô Màu AMS:</strong> Thiết lập bảng cuộn nhựa (4/8/16 màu). Dùng Đổ màu vùng hoặc cọ 3D. Bấm <em>"Tách Riêng Từng Khối Mesh Theo Màu"</em> để chuẩn bị in nhiều màu.
+            <strong>Bước 3 - Tô Màu AMS:</strong> Thiết lập 4/8/16 cuộn. Click chọn Part → Chọn Slot màu → "Áp dụng màu". Bấm <strong>"Tách Riêng Theo Màu (AI)"</strong> để gộp các phần cùng màu thành mesh độc lập, chuẩn bị in đa màu.
           </li>
           <li class="list-group-item bg-dark text-light border-secondary">
-            <strong>Bước 4 - Khớp Nối Kín Nước:</strong> Chọn kiểu chốt (Trụ, Vuông, Vát Dovetail, Khảm cong Snap). Đặt dung sai 0.15mm để khi in ra lắp khít kín nước.
+            <strong>Bước 4 - Khớp Kín Nước:</strong> 4 loại: Trụ, Vuông, Vát Dovetail, Snap-Fit. Dung sai 0.15mm chuẩn kín nước.
+            <ul class="mb-0 mt-2">
+              <li><strong>Tự động:</strong> Tạo khớp tại tất cả mặt cắt giữa các part.</li>
+              <li><strong>Thủ công:</strong> Bật chế độ → Click trực tiếp lên bề mặt 3D để đặt khớp.</li>
+            </ul>
           </li>
           <li class="list-group-item bg-dark text-light border-secondary">
-            <strong>Bước 5 - Xuất File:</strong> Xuất file 3MF đầy đủ màu sắc và các part riêng biệt, mở trực tiếp bằng Bambu Studio, OrcaSlicer, PrusaSlicer hoặc Cura.
+            <strong>Bước 5 - Xuất File:</strong> 3MF đa màu (mở trực tiếp Bambu/Orca/Prusa), STL từng part, OBJ, TXT hướng dẫn lắp ráp kèm thông số in (Wall 4, Gyroid 25%, Layer 0.16mm).
           </li>
         </ol>
       </div>
